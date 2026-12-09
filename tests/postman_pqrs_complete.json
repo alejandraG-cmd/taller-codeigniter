@@ -1,0 +1,166 @@
+{
+  "info": {
+    "name": "PQRS System - API Completa (Seguridad JWT + RBAC + PQRS)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0. Autenticación",
+      "item": [
+        {
+          "name": "0.1 Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.token) { pm.collectionVariables.set('token', res.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "0.2 Me",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        },
+        {
+          "name": "0.3 Permissions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/auth/permissions"
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Roles",
+      "item": [
+        {
+          "name": "1.1 Listar Roles",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/roles" }
+        },
+        {
+          "name": "1.2 Crear Rol",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"auditor\",\n  \"description\": \"Rol de auditoría\",\n  \"is_active\": 1\n}" },
+            "url": "{{baseUrl}}/api/roles"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Permisos y Asignación",
+      "item": [
+        {
+          "name": "2.1 Listar Permisos",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/permissions" }
+        },
+        {
+          "name": "2.2 Asignar Permisos",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"user_id\": 1,\n  \"role_id\": 1,\n  \"module_id\": 2,\n  \"permission_ids\": [1, 2, 3]\n}" },
+            "url": "{{baseUrl}}/api/permissions/assign"
+          }
+        },
+        {
+          "name": "2.3 Ver Permisos de Usuario",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/permissions/user/1" }
+        },
+        {
+          "name": "2.4 Revocar Permiso",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"user_id\": 1,\n  \"role_id\": 1,\n  \"module_id\": 2,\n  \"permission_id\": 3\n}" },
+            "url": "{{baseUrl}}/api/permissions/revoke"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Módulos",
+      "item": [
+        {
+          "name": "3.1 Listar Módulos",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/modules" }
+        }
+      ]
+    },
+    {
+      "name": "4. Usuarios",
+      "item": [
+        {
+          "name": "4.1 Listar Usuarios",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/users" }
+        },
+        {
+          "name": "4.2 Crear Usuario + Perfil",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"juan\",\n  \"email\": \"juan@pqrs.com\",\n  \"password\": \"juan123\",\n  \"status_id\": 1,\n  \"role_ids\": [2],\n  \"first_name\": \"Juan\",\n  \"last_name\": \"Pérez\",\n  \"document_type_id\": 1,\n  \"document_number\": \"12345678\"\n}" },
+            "url": "{{baseUrl}}/api/users"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. PQRS y Catálogos",
+      "item": [
+        {
+          "name": "5.1 Listar PQRS",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/pqrs" }
+        },
+        {
+          "name": "5.2 Radicar PQRS",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"pqrs_type_id\": 1,\n  \"subject\": \"Solicitud de certificado\",\n  \"description\": \"Descripción detallada de la solicitud\"\n}" },
+            "url": "{{baseUrl}}/api/pqrs"
+          }
+        },
+        {
+          "name": "5.3 Cambiar Estado PQRS",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"pqrs_status_id\": 2,\n  \"assigned_to\": 1\n}" },
+            "url": "{{baseUrl}}/api/pqrs/1/status"
+          }
+        },
+        {
+          "name": "5.4 Responder PQRS",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"message\": \"Su solicitud está en revisión.\"\n}" },
+            "url": "{{baseUrl}}/api/pqrs/1/responses"
+          }
+        }
+      ]
+    }
+  ]
+}
